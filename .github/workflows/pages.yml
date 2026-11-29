@@ -26,6 +26,7 @@ jobs:
           node --check reconciliation-v7.js
           node --check calculation-v1.js
           node --check app-v9.js
+          node --check expenses-v1.js
           node --check cloud-v7.js
           node --check install-v7.js
           node tests/calculation-smoke.test.js

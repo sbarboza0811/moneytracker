@@ -28,7 +28,7 @@ async function remoteRead(){
  if(row&&!validateState(row.data))throw Error('A carteira na nuvem está em formato não reconhecido. Não substituímos seus dados.');
  remoteRevision=row?.updated_at||null;
  if(row)A.setState(row.data);else A.setState(E.newState());
- setStatus(row?'Sincronizado · '+new Date(row.updated_at).toLocaleString('pt-BR'):'Conta nova · importar B3');
+ setStatus(row?'Sincronizado · '+new Date(row.updated_at).toLocaleString('pt-BR'):'Conta nova · sem investimentos registrados');
 }
 async function enter(u){
  root.MoneyTrackerAI?.reset?.();
@@ -56,7 +56,7 @@ async function sendPending(){
   }
   if(result.error)throw result.error;
   if(!result.data?.updated_at){
-   saveBlocked=true;throw Error('A carteira foi alterada em outra aba ou dispositivo. Não substituímos a versão mais nova. Exporte seu backup antes de recarregar.');
+   saveBlocked=true;throw Error('A carteira foi alterada em outra aba ou dispositivo. Não substituímos a versão mais nova. Mantenha esta aba aberta e verifique a sincronização.');
   }
   remoteRevision=result.data.updated_at;
   setStatus('Salvo na nuvem');
@@ -76,7 +76,7 @@ function scheduleSave(snapshot){
  if(!user){A.notify('Entre para salvar os dados.',true);return;}
  queued=JSON.parse(JSON.stringify(snapshot));setStatus('Alterações pendentes…');
  if(!saveBlocked){clearTimeout(saveTimer);saveTimer=setTimeout(sendPending,650);}
- else setStatus('Alterações locais não sincronizadas. Exporte backup.',true);
+ else setStatus('Alterações locais não sincronizadas. Não feche esta aba.',true);
 }
 // Keep active tabs in sync when another device updates prices, trades or positions.
 // Never overwrite local pending/unsaved changes or an active quote/import operation.
@@ -107,7 +107,7 @@ async function refreshIfChanged(){
 async function sync(){
  if(!user)return loginNeeded();
  if(queued){
-  if(saveBlocked){A.notify('Conflito de versão. Exporte backup e recarregue os dados antes de importar novamente.',true);return;}
+  if(saveBlocked){A.notify('Conflito de versão. Seus dados locais foram preservados. Não feche esta aba.',true);return;}
   await sendPending();
   if(queued)return;
  }
@@ -117,7 +117,7 @@ async function sync(){
 }
 async function reloadCloud(){
  if(!user)return;
- if(queued&&!confirm('Existem alterações que NÃO estão salvas. Se recarregar, perderá as alterações locais. Exporte um backup antes de prosseguir.'))return;
+ if(queued&&!confirm('Existem alterações que NÃO estão salvas. Se recarregar, perderá as alterações locais.'))return;
  queued=null;saveBlocked=false;
  await remoteRead();A.notify('Carteira recarregada da nuvem.');
 }
@@ -125,9 +125,9 @@ async function logout(){
  if(root.MoneyTrackerExpenses?.isBusy?.()){A.notify('Aguarde o lançamento terminar de salvar.');return;}
  if(saving){A.notify('Salvamento em andamento.');return;}
  if(queued){
-  if(saveBlocked){A.notify('Exporte um backup antes de sair; as alterações não foram salvas.',true);return;}
+  if(saveBlocked){A.notify('Não é possível sair: as alterações ainda não foram salvas.',true);return;}
   await sendPending();
-  if(queued){A.notify('Dados não salvos. Exporte backup antes de sair.',true);return;}
+  if(queued){A.notify('Dados não salvos. Tente sincronizar novamente.',true);return;}
  }
  const result=await client.auth.signOut();
  if(result.error){A.notify('Não foi possível sair: '+result.error.message,true);return;}

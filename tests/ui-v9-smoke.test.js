@@ -29,7 +29,7 @@ A.setState(state);
 assert.equal(C.calculate(A.getState(),'family').total,2070);
 assert(box.innerHTML.includes('2.070,00'),'Shows combined patrimonio on home');
 assert(box.innerHTML.includes('Samuel e Jessica'),'Shows people comparison');
-const screens=['home','portfolio','expenses','result','ai','more','asset','sale','income','compare','needs','history','import','quotes'];
+const screens=['home','portfolio','expenses','result','more','asset','sale','income','needs','history','quotes'];
 for(const page of screens){
  U.page=page;A.render();
  assert(box.innerHTML.includes('mt9-bottom'),'Mobile nav stays available on '+page);
@@ -72,8 +72,7 @@ assert(box.innerHTML.includes('Resultado realizado acumulado'),'Line distinguish
 U.page='income';A.render();
 assert(box.innerHTML.includes('mt9-column'),'Income months chart renders');
 assert(box.innerHTML.includes('Quem mais pagou proventos'),'Income contributor ranking renders');
-U.page='compare';A.render();
-assert(box.innerHTML.includes('mt9-compare-class'),'Owner class comparison renders');
+
 U.asset='me|DIVO11';U.page='asset';A.render();
 assert(box.innerHTML.includes('mt9-value-row'),'Verified asset cost chart renders');
 handlers.click[0]({target:{closest:()=>({dataset:{incomeMonth:previousISO.slice(0,7)}})}});
@@ -118,3 +117,10 @@ assert(box.innerHTML.includes('mt9-bottom'),'Unified navigation stays visible');
 handlers.click[0]({target:{closest:()=>({dataset:{nav:'portfolio'}})}});
 assert.equal(U.page,'portfolio','Return to investments without reload');
 console.log('PASS: integrated expenses route and shared navigation.');
+
+for(const page of ['home','more','needs','portfolio','expenses']){U.page=page;A.render();for(const absent of ['data-nav="import"','data-nav="compare"','data-nav="ai"','data-action="backup"','data-action="restore"'])assert(!box.innerHTML.includes(absent),'Removed control '+absent+' on '+page);}
+const expenseSource=fs.readFileSync('expenses-v1.js','utf8');
+for(const absent of ['despesas_metas','Exportar CSV','id=\\"person\\"','id=\\"note\\"','id=\\"who\\"','observacao:','pessoa:'])assert(!expenseSource.includes(absent),'Removed expense feature '+absent);
+assert(expenseSource.includes('despesas_lancamentos'),'Expense records remain available');
+assert(expenseSource.includes('data-exp-action'),'Expense editing remains available');
+console.log('PASS: nine requested features removed, remaining routes and historical fields preserved.');
