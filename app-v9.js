@@ -4,7 +4,7 @@
 const E=root.MoneyTrackerEngine,C=root.MoneyTrackerCalculations;
 if(!E||!C)throw Error('Os motores financeiros não foram carregados.');
 let S=E.newState(),authenticated=false,busy=false,toastTimeout=null,lastQuoteRun=0;
-const U={page:'home',owner:'family',period:'1y',from:'',to:'',classe:'all',sort:'value',search:'',history:'all',limit:45,asset:'',importOwner:'me',importMessage:'',quoteLoading:false,quoteProgress:'',quoteErrors:[],planAmount:0,grain:'month'};
+const U={page:root.location?.hash==='#despesas'?'expenses':'home',owner:'family',period:'1y',from:'',to:'',classe:'all',sort:'value',search:'',history:'all',limit:45,asset:'',importOwner:'me',importMessage:'',quoteLoading:false,quoteProgress:'',quoteErrors:[],planAmount:0,grain:'month'};
 try{
  const saved=JSON.parse(root.localStorage.getItem('moneytracker-ui-v9')||'{}');
  if(['me','spouse','family'].includes(saved.owner))U.owner=saved.owner;
@@ -175,7 +175,7 @@ function pageHome(){
  '</div>';
  const dist=allocationChart(d,'Onde seu dinheiro está');
  const tops=d.holdings;
- return hero+periodChips()+dataNotices(d)+performance+dist+
+ return hero+'<button type="button" class="mt9-menu-item mt9-panel mt9-exp-home" data-nav="expenses"><span class="mt9-menu-icon">↔</span><span><b>Despesas e receitas</b><small>Controle o orçamento mensal da família</small></span><span>›</span></button>'+periodChips()+dataNotices(d)+performance+dist+
  (tops.length?concentrationChart(tops,d.total,'Maiores posições'):'')+
  (v.payouts.length?incomeMonthlyChart(v.payouts):'')+
  (U.owner==='family'?ownerCompare():'')+
@@ -347,7 +347,7 @@ function pageQuotes(){
 }
 function pageMore(){
  const sourceCount=Object.keys(S.sources||{}).length,recordCount=(S.records||[]).filter(r=>!E.isSubscriptionRight(r.t==='trade'?r.v[5]:String(r.v[3]||'').split(' - ')[0],'',r.t==='mov'?r.v[3]:'')).length;
- const links=[['import','⇧','Importar B3','Adicionar arquivos e atualizar posições'],['quotes','↻','Cotações','Ver fontes e atualizar preços'],['history','≡','Histórico completo','Negociações e movimentações'],['income','↓','Proventos','Dividendos e rendimentos'],['compare','⇄','Comparar carteiras','Samuel, Jessica e Família'],['needs','◉','Diagnóstico','Conferência dos dados e custos']];
+ const links=[['ai','✦','Inteligência artificial','Análise dos investimentos'],['import','⇧','Importar B3','Adicionar arquivos e atualizar posições'],['quotes','↻','Cotações','Ver fontes e atualizar preços'],['history','≡','Histórico completo','Negociações e movimentações'],['income','↓','Proventos','Dividendos e rendimentos'],['compare','⇄','Comparar carteiras','Samuel, Jessica e Família'],['needs','◉','Diagnóstico','Conferência dos dados e custos']];
  return '<div class="mt9-page-intro"><h2>Mais ferramentas</h2><p>Gestão dos dados e funcionalidades ocasionais, sem complicar o dia a dia.</p></div>'+
  panels(links.map(([id,sym,title,sub])=>'<button type="button" class="mt9-menu-item" data-nav="'+id+'"><span class="mt9-menu-icon">'+sym+'</span><span><b>'+title+'</b><small>'+sub+'</small></span><span>›</span></button>').join(''))+
  panels(heading('Conta e segurança','Seu histórico continua no Supabase autenticado')+
@@ -360,28 +360,31 @@ function pageMore(){
  ['me','spouse','family'].map(o=>'<label class="mt9-field">'+esc(o==='me'?'Primeira carteira':o==='spouse'?'Segunda carteira':'Visão conjunta')+'<input class="mt9-name-input" id="mt9-name-'+o+'" maxlength="32" value="'+esc(name(o))+'"></label>').join('')+
  '<button class="mt9-widebtn" data-action="save-names">Salvar nomes</button>');
 }
-const TITLES={home:'Visão geral',portfolio:'Carteira',result:'Resultados',ai:'IA',more:'Mais',asset:'Detalhes do ativo',sale:'Venda',income:'Proventos',compare:'Comparação',history:'Histórico',needs:'Diagnóstico',import:'Importar B3',quotes:'Cotações'};
+const TITLES={expenses:'Despesas',home:'Visão geral',portfolio:'Carteira',result:'Resultados',ai:'IA',more:'Mais',asset:'Detalhes do ativo',sale:'Venda',income:'Proventos',compare:'Comparação',history:'Histórico',needs:'Diagnóstico',import:'Importar B3',quotes:'Cotações'};
 function shell(html){
- const topnav=[['home','Início','⌂'],['portfolio','Carteira','▦'],['result','Resultados','↗'],['expenses','Despesas','↔'],['ai','IA','✦'],['more','Mais','☰']];
+ const topnav=[['home','Início','⌂'],['portfolio','Carteira','▦'],['expenses','Despesas','↔'],['result','Resultados','↗'],['more','Mais','☰']];
  return '<div class="mt9-app"><aside class="mt9-sidebar"><div class="mt9-logo"><span>↗</span><div>MoneyTracker<small>Investimentos e despesas</small></div></div><nav>'+topnav.map(x=>navButton(...x)).join('')+'</nav><div class="mt9-side-footer">Versão 3.1 · B3 + Supabase</div></aside>'+
- '<div class="mt9-main"><header class="mt9-header"><div><div class="mt9-eyebrow">MONEYTRACKER</div><h1>'+TITLES[U.page]+'</h1></div><button class="mt9-sync-button" data-action="refresh" title="Atualizar cotações" '+(U.quoteLoading?'disabled':'')+'>↻ <span>'+ (U.quoteLoading?'Atualizando':'Cotações')+'</span></button></header>'+
- '<div class="mt9-filterline"><label for="mt9-owner" class="sr-only">Titular</label><select id="mt9-owner"><option value="family" '+(U.owner==='family'?'selected':'')+'>'+esc(name('family'))+'</option><option value="me" '+(U.owner==='me'?'selected':'')+'>'+esc(name('me'))+'</option><option value="spouse" '+(U.owner==='spouse'?'selected':'')+'>'+esc(name('spouse'))+'</option></select>'+
+ '<div class="mt9-main"><header class="mt9-header"><div><div class="mt9-eyebrow">MONEYTRACKER</div><h1>'+TITLES[U.page]+'</h1></div>'+(U.page==='expenses'?'':('<button class="mt9-sync-button" data-action="refresh" title="Atualizar cotações" '+(U.quoteLoading?'disabled':'')+'>↻ <span>'+ (U.quoteLoading?'Atualizando':'Cotações')+'</span></button>'))+'</header>'+
+ (U.page==='expenses'?'':('<div class="mt9-filterline"><label for="mt9-owner" class="sr-only">Titular</label><select id="mt9-owner"><option value="family" '+(U.owner==='family'?'selected':'')+'>'+esc(name('family'))+'</option><option value="me" '+(U.owner==='me'?'selected':'')+'>'+esc(name('me'))+'</option><option value="spouse" '+(U.owner==='spouse'?'selected':'')+'>'+esc(name('spouse'))+'</option></select>'+
  (['home','result','income','compare','history'].includes(U.page)?'<span class="mt9-context-period">'+(U.period==='all'?'Todo histórico':U.period==='30'?'30 dias':U.period==='90'?'90 dias':U.period==='1y'?'1 ano':U.period==='5y'?'5 anos':'Período')+'</span>':'')+
- '<span class="mt9-filter-info">'+(authenticated?'Conta conectada':'Conectando…')+'</span></div>'+
+ '<span class="mt9-filter-info">'+(authenticated?'Conta conectada':'Conectando…')+'</span></div>'))+
  '<main class="mt9-content">'+html+'</main></div>'+
  '<nav class="mt9-bottom" aria-label="Navegação principal">'+topnav.map(x=>navButton(...x)).join('')+'</nav></div>';
 }
 function render(){
  const target=el('mt7-app');if(!target)return;
+ if(U.page==='expenses'&&authenticated&&el('mt-expenses-host')?.firstChild)return;
+ root.MoneyTrackerExpenses?.unmount();
  try{
-  const pages={home:pageHome,portfolio:pagePortfolio,result:pageResult,ai:pageAI,more:pageMore,asset:pageAsset,sale:pageSale,income:pageIncome,compare:pageCompare,needs:pageNeeds,history:pageHistory,import:pageImport,quotes:pageQuotes};
+  const pages={expenses:()=>'<div id="mt-expenses-host"></div>',home:pageHome,portfolio:pagePortfolio,result:pageResult,ai:pageAI,more:pageMore,asset:pageAsset,sale:pageSale,income:pageIncome,compare:pageCompare,needs:pageNeeds,history:pageHistory,import:pageImport,quotes:pageQuotes};
   target.innerHTML=shell((pages[U.page]||pageHome)());
+  if(U.page==='expenses'&&authenticated)root.MoneyTrackerExpenses?.mount(el('mt-expenses-host'),root.MoneyTrackerCloudV7?.expenseContext?.(),U.owner);
  }catch(e){
   console.error('MoneyTracker: falha na interface',e);
   target.innerHTML=shell(panels(empty('Não foi possível exibir esta tela',e.message||'Erro inesperado.')+'<button data-nav="home" class="mt9-widebtn">Voltar ao início</button>'));
  }
 }
-function go(page){if(page==='expenses'){if(!authenticated)return; if(busy||U.quoteLoading||root.MoneyTrackerCloudV7?.hasUnsaved?.()){toast('Sincronize as alterações antes de abrir Despesas.');return;}root.location.assign('./despesas/');return;}if(!['portfolio','asset'].includes(page))U.classe='all';U.page=page;U.limit=45;U.search='';if(page==='import'&&U.owner!=='family')U.importOwner=U.owner;root.scrollTo?.(0,0);render();}
+function go(page){if(root.MoneyTrackerExpenses?.isBusy?.()){toast('Aguarde o lançamento terminar de salvar.');return;}if(root.history&&root.location){try{root.history.replaceState(null,'',root.location.pathname+root.location.search+(page==='expenses'?'#despesas':''));}catch(_){}}if(!['portfolio','asset'].includes(page))U.classe='all';U.page=page;U.limit=45;U.search='';if(page==='import'&&U.owner!=='family')U.importOwner=U.owner;root.scrollTo?.(0,0);render();}
 function toast(msg,error=false){
  const box=el('mt7-toasts');if(!box)return;
  box.innerHTML='<div class="mt9-toast '+(error?'error':'')+'" role="status">'+esc(msg)+'</div>';
@@ -516,9 +519,9 @@ function listeners(){
 root.MoneyTrackerAppV7={
  getState:()=>S,
  setState:next=>{C.invalidate(S);S=E.normalizeState(next);render();},
- getUi:()=>U,isBusy:()=>busy||U.quoteLoading,notify:toast,render,
+ getUi:()=>U,isBusy:()=>busy||U.quoteLoading||!!root.MoneyTrackerExpenses?.isBusy?.(),notify:toast,render,
  loginReady:()=>{authenticated=true;el('mt7-auth').hidden=true;render();setTimeout(()=>{root.MoneyTrackerCloudV7?.refreshIfChanged?.();refresh(true);},1000);},
- loginNeeded:()=>{authenticated=false;el('mt7-auth').hidden=false;},
+ loginNeeded:()=>{authenticated=false;root.MoneyTrackerExpenses?.reset();el('mt7-auth').hidden=false;},
  onSyncError:msg=>toast(msg,true),loginStatus:msg=>{const e=el('mt7-auth-status');if(e)e.textContent=msg||'';},
  isAuthenticated:()=>authenticated
 };

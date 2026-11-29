@@ -1,0 +1,36 @@
+/* Native expenses module shares MoneyTracker design tokens. */
+.mt-expenses{min-width:0;color:var(--mt9-text);--accent:var(--mt9-accent);--red:var(--mt9-negative)}
+.mt-expenses [hidden]{display:none!important}
+.mt-expenses .exp-notice{color:var(--mt9-muted);font-size:12px;margin-bottom:10px;min-height:16px}
+.mt-expenses .row{display:flex;align-items:end;gap:10px;flex-wrap:wrap}
+.mt-expenses .row>*{flex:1;min-width:115px}
+.mt-expenses .row>button{flex:0 0 auto;min-width:0}
+.mt-expenses label{display:grid;gap:6px;font-size:12px;font-weight:650;color:var(--mt9-muted)}
+.mt-expenses input,.mt-expenses select,.mt-expenses textarea{width:100%;min-width:0;border:1px solid var(--mt9-border);border-radius:11px;background:var(--mt9-bg);color:var(--mt9-text);padding:11px;font:inherit;min-height:44px}
+.mt-expenses button{border:1px solid var(--mt9-border);background:var(--mt9-raised);color:var(--mt9-text);border-radius:11px;padding:11px 14px;min-height:44px;font-weight:650}
+.mt-expenses button.primary{background:var(--mt9-accent-bg);color:var(--mt9-accent);border-color:var(--mt9-accent)}
+.mt-expenses button.danger,.mt-expenses .red{color:var(--mt9-negative)}
+.mt-expenses .green{color:var(--mt9-positive)}
+.mt-expenses .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.mt-expenses .exp-metric{padding:16px;gap:7px}
+.mt-expenses .exp-metric small{color:var(--mt9-muted);font-size:12px}
+.mt-expenses .exp-metric b{font-size:clamp(15px,2vw,23px);letter-spacing:-.04em;overflow-wrap:anywhere}
+.mt-expenses .tabs{display:flex;gap:8px;overflow:auto;margin:14px 0}
+.mt-expenses .tabs button{white-space:nowrap;border-radius:30px;font-size:12px}
+.mt-expenses .tabs .active{background:var(--mt9-accent-bg);color:var(--mt9-accent);border-color:var(--mt9-accent)}
+.mt-expenses .exp-panel{margin-bottom:14px}
+.mt-expenses h2{font-size:16px;margin:0 0 14px;letter-spacing:-.02em}
+.mt-expenses .muted,.mt-expenses small{color:var(--mt9-muted)}
+.mt-expenses .bar{height:8px;background:var(--mt9-raised);border-radius:10px;overflow:hidden;margin:8px 0 14px}
+.mt-expenses .bar i{display:block;height:100%;background:var(--mt9-accent);border-radius:10px}
+.mt-expenses .entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:14px 0;border-top:1px solid var(--mt9-line)}
+.mt-expenses .entry strong{overflow-wrap:anywhere}
+.mt-expenses .entry small{font-size:11px}
+.mt-expenses .actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;margin-top:7px}
+.mt-expenses .actions button{font-size:11px;padding:6px 8px;min-height:32px}
+.mt-expenses .right{text-align:right}
+.mt-expenses dialog{background:var(--mt9-surface);color:var(--mt9-text);border:1px solid var(--mt9-border);border-radius:18px;padding:20px;width:min(560px,calc(100% - 24px));max-height:88dvh;overflow:auto;position:fixed;inset:0;margin:auto}
+.mt-expenses dialog::backdrop{background:#0009}
+.mt-expenses .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mt-expenses .full{grid-column:1/-1}
+@media(max-width:660px){.mt-expenses .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.mt-expenses .exp-metric{padding:13px}.mt-expenses .row>button{flex:1}.mt-expenses .grid{gap:10px}}

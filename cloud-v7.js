@@ -122,6 +122,7 @@ async function reloadCloud(){
  await remoteRead();A.notify('Carteira recarregada da nuvem.');
 }
 async function logout(){
+ if(root.MoneyTrackerExpenses?.isBusy?.()){A.notify('Aguarde o lançamento terminar de salvar.');return;}
  if(saving){A.notify('Salvamento em andamento.');return;}
  if(queued){
   if(saveBlocked){A.notify('Exporte um backup antes de sair; as alterações não foram salvas.',true);return;}
@@ -215,6 +216,6 @@ async function init(){
   }else loginNeeded(err.message||'Faça login novamente.');
  }
 }
-root.MoneyTrackerCloudV7=Object.assign(cloud,{scheduleSave,sync,refreshIfChanged,hasUnsaved:()=>!!queued||saving||saveBlocked,logout,quote,ai,reloadCloud});
+root.MoneyTrackerCloudV7=Object.assign(cloud,{expenseContext:()=>({client,user}),scheduleSave,sync,refreshIfChanged,hasUnsaved:()=>!!queued||saving||saveBlocked,logout,quote,ai,reloadCloud});
 init();
 })(window);

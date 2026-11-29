@@ -14,7 +14,7 @@ const root={
  scrollTo:()=>{},setTimeout:()=>{},clearTimeout:()=>{}
 };
 const context=vm.createContext({window:root,document,console,Date,Math,Intl,Number,String,Array,Map,Set,WeakMap,Object,JSON,RegExp,Error,setTimeout:()=>{},clearTimeout:()=>{}});
-for(const name of ['engine-v7.js','reconciliation-v7.js','calculation-v1.js','app-v9.js'])
+for(const name of ['engine-v7.js','reconciliation-v7.js','calculation-v1.js','expenses-v1.js','app-v9.js'])
  vm.runInContext(fs.readFileSync(name,'utf8'),context,{filename:name});
 const E=root.MoneyTrackerEngine,C=root.MoneyTrackerCalculations,A=root.MoneyTrackerAppV7,U=A.getUi(),iso=E.isoNow();
 assert.equal(U.page,'home');
@@ -29,7 +29,7 @@ A.setState(state);
 assert.equal(C.calculate(A.getState(),'family').total,2070);
 assert(box.innerHTML.includes('2.070,00'),'Shows combined patrimonio on home');
 assert(box.innerHTML.includes('Samuel e Jessica'),'Shows people comparison');
-const screens=['home','portfolio','result','ai','more','asset','sale','income','compare','needs','history','import','quotes'];
+const screens=['home','portfolio','expenses','result','ai','more','asset','sale','income','compare','needs','history','import','quotes'];
 for(const page of screens){
  U.page=page;A.render();
  assert(box.innerHTML.includes('mt9-bottom'),'Mobile nav stays available on '+page);
@@ -109,3 +109,12 @@ for(const pg of ['home','portfolio','result','history','quotes','needs','more'])
  assert(!box.innerHTML.includes('Não foi possível exibir esta tela'),'No broken page '+pg);
 }
 console.log('PASS: interactive visual charts, drill-downs, historical accuracy, 13 views, people, period filters, persistent navigation, B3 classification, sums and navigation isolation.');
+
+assert(root.MoneyTrackerExpenses,'Native expenses module loaded');
+handlers.click[0]({target:{closest:()=>({dataset:{nav:'expenses'}})}});
+assert.equal(U.page,'expenses','Native expenses navigation');
+assert(box.innerHTML.includes('mt-expenses-host'),'Expenses uses shared shell');
+assert(box.innerHTML.includes('mt9-bottom'),'Unified navigation stays visible');
+handlers.click[0]({target:{closest:()=>({dataset:{nav:'portfolio'}})}});
+assert.equal(U.page,'portfolio','Return to investments without reload');
+console.log('PASS: integrated expenses route and shared navigation.');
