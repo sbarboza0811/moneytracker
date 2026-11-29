@@ -362,8 +362,8 @@ function pageMore(){
 }
 const TITLES={home:'Visão geral',portfolio:'Carteira',result:'Resultados',ai:'IA',more:'Mais',asset:'Detalhes do ativo',sale:'Venda',income:'Proventos',compare:'Comparação',history:'Histórico',needs:'Diagnóstico',import:'Importar B3',quotes:'Cotações'};
 function shell(html){
- const topnav=[['home','Início','⌂'],['portfolio','Carteira','▦'],['result','Resultados','↗'],['ai','IA','✦'],['more','Mais','☰']];
- return '<div class="mt9-app"><aside class="mt9-sidebar"><div class="mt9-logo"><span>↗</span><div>MoneyTracker<small>Seu patrimônio, explicado.</small></div></div><nav>'+topnav.map(x=>navButton(...x)).join('')+'</nav><div class="mt9-side-footer">Versão 3.1 · B3 + Supabase</div></aside>'+
+ const topnav=[['home','Início','⌂'],['portfolio','Carteira','▦'],['result','Resultados','↗'],['expenses','Despesas','↔'],['ai','IA','✦'],['more','Mais','☰']];
+ return '<div class="mt9-app"><aside class="mt9-sidebar"><div class="mt9-logo"><span>↗</span><div>MoneyTracker<small>Investimentos e despesas</small></div></div><nav>'+topnav.map(x=>navButton(...x)).join('')+'</nav><div class="mt9-side-footer">Versão 3.1 · B3 + Supabase</div></aside>'+
  '<div class="mt9-main"><header class="mt9-header"><div><div class="mt9-eyebrow">MONEYTRACKER</div><h1>'+TITLES[U.page]+'</h1></div><button class="mt9-sync-button" data-action="refresh" title="Atualizar cotações" '+(U.quoteLoading?'disabled':'')+'>↻ <span>'+ (U.quoteLoading?'Atualizando':'Cotações')+'</span></button></header>'+
  '<div class="mt9-filterline"><label for="mt9-owner" class="sr-only">Titular</label><select id="mt9-owner"><option value="family" '+(U.owner==='family'?'selected':'')+'>'+esc(name('family'))+'</option><option value="me" '+(U.owner==='me'?'selected':'')+'>'+esc(name('me'))+'</option><option value="spouse" '+(U.owner==='spouse'?'selected':'')+'>'+esc(name('spouse'))+'</option></select>'+
  (['home','result','income','compare','history'].includes(U.page)?'<span class="mt9-context-period">'+(U.period==='all'?'Todo histórico':U.period==='30'?'30 dias':U.period==='90'?'90 dias':U.period==='1y'?'1 ano':U.period==='5y'?'5 anos':'Período')+'</span>':'')+
@@ -381,7 +381,7 @@ function render(){
   target.innerHTML=shell(panels(empty('Não foi possível exibir esta tela',e.message||'Erro inesperado.')+'<button data-nav="home" class="mt9-widebtn">Voltar ao início</button>'));
  }
 }
-function go(page){if(!['portfolio','asset'].includes(page))U.classe='all';U.page=page;U.limit=45;U.search='';if(page==='import'&&U.owner!=='family')U.importOwner=U.owner;root.scrollTo?.(0,0);render();}
+function go(page){if(page==='expenses'){if(!authenticated)return; if(busy||U.quoteLoading||root.MoneyTrackerCloudV7?.hasUnsaved?.()){toast('Sincronize as alterações antes de abrir Despesas.');return;}root.location.assign('./despesas/');return;}if(!['portfolio','asset'].includes(page))U.classe='all';U.page=page;U.limit=45;U.search='';if(page==='import'&&U.owner!=='family')U.importOwner=U.owner;root.scrollTo?.(0,0);render();}
 function toast(msg,error=false){
  const box=el('mt7-toasts');if(!box)return;
  box.innerHTML='<div class="mt9-toast '+(error?'error':'')+'" role="status">'+esc(msg)+'</div>';

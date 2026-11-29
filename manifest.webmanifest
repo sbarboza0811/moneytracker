@@ -1,8 +1,8 @@
 {
   "id": "/moneytracker/",
-  "name": "MoneyTracker - Investimentos B3",
+  "name": "MoneyTracker - Investimentos e Despesas",
   "short_name": "MoneyTracker",
-  "description": "Sua carteira B3, importacao de planilhas e historico de investimentos",
+  "description": "Controle de investimentos, receitas, despesas e orçamento em uma única conta.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

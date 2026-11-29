@@ -199,7 +199,7 @@ body{background:var(--mt9-bg);color:var(--mt9-text)}
  .mt9-section-header p{font-size:11px}
  .mt9-actions{grid-template-columns:1fr}
  .mt9-actions button{min-height:50px;padding:12px}
- .mt9-bottom{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--mt9-surface);border-top:1px solid var(--mt9-border);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;padding:7px 6px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -10px 35px #00000018}
+ .mt9-bottom{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--mt9-surface);border-top:1px solid var(--mt9-border);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;padding:7px 6px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -10px 35px #00000018}
  .mt9-bottom button{display:flex;flex-direction:column;justify-content:center;gap:5px;padding:6px 0;border-radius:10px;min-height:54px;font-size:10px;text-align:center}
  .mt9-bottom .mt9-nav-icon{font-size:21px;width:auto}
  .mt9-page-intro h2{font-size:20px}
