@@ -111,3 +111,26 @@ html[data-theme=light] .mt-expenses{--ex-blue:#405ec5;--ex-orange:#a76a13;--ex-p
 @media(max-width:660px){.mt-expenses .exp-toolbar{gap:8px}.mt-expenses .exp-tools{gap:5px}.mt-expenses .exp-tools button{flex:0 0 auto;padding:9px 10px;min-width:40px}.mt-expenses .exp-hero{padding:21px}.mt-expenses .cards{grid-template-columns:repeat(2,minmax(0,1fr))}.mt-expenses .exp-metric{padding:14px}.mt-expenses button.exp-monthcard{flex-basis:205px}.mt-expenses .exp-budget-summary{gap:5px}.mt-expenses .exp-budget-summary>div{padding:9px}.mt-expenses .exp-budget-summary b{font-size:13px}.mt-expenses .entry .actions{gap:3px}.mt-expenses .entry .actions button{padding:5px 6px}.mt-expenses .exp-panel{padding:13px}}
 @media(max-width:350px){.mt-expenses .entry{grid-template-columns:1fr}.mt-expenses .entry .right{text-align:left}.mt-expenses .actions{justify-content:flex-start}.mt-expenses .exp-toolbar{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.mt-expenses .exp-hero-bar i,.mt-expenses .exp-mini-track i{transition:none}}
+
+/* Forecast: actual chart, not a grid of repeated financial fields. */
+.mt-expenses .exp-forecast.exp-chart{display:block;overflow:visible;background:var(--mt9-surface);border:1px solid var(--mt9-border);border-radius:19px;padding:14px 9px 8px}
+.mt-expenses .exp-chart-bars{display:flex;gap:2px;width:100%;align-items:stretch;min-width:0}
+.mt-expenses button.exp-chart-point{display:flex;flex-direction:column;align-items:center;flex:1 1 0;min-width:0;border:0;background:transparent;padding:4px 0;border-radius:8px;color:var(--mt9-muted);font-weight:600}
+.mt-expenses button.exp-chart-point.selected{background:var(--mt9-raised);color:var(--mt9-accent)}
+.mt-expenses .exp-chart-column{display:flex;flex-direction:column;height:128px;width:100%}
+.mt-expenses .exp-chart-top,.mt-expenses .exp-chart-bottom{display:flex;justify-content:center;width:100%;height:50%;position:relative}
+.mt-expenses .exp-chart-top{height:79%;align-items:flex-end;border-bottom:1px solid var(--mt9-border)}
+.mt-expenses .exp-chart-bottom{height:21%;align-items:flex-start}
+.mt-expenses .exp-chart-column i{display:block;width:58%;max-width:25px;min-width:6px;background:var(--mt9-positive);border-radius:5px 5px 1px 1px}
+.mt-expenses .exp-chart-bottom i{background:var(--mt9-negative);border-radius:1px 1px 5px 5px}
+.mt-expenses .exp-chart-point:not(.selected) i{opacity:.72}
+.mt-expenses .exp-chart-label{font-size:clamp(8px,1.5vw,11px);text-transform:capitalize;margin:4px 0}
+.mt-expenses .exp-selected-month{padding:14px 2px;display:flex;flex-direction:column;gap:5px}
+.mt-expenses .exp-chart-kicker{font-size:12px;color:var(--mt9-muted);text-transform:capitalize}
+.mt-expenses .exp-selected-month>strong{font-size:27px;letter-spacing:-.04em}
+.mt-expenses .exp-selected-month small{font-size:12px}
+.mt-expenses .exp-entry-menu>summary{color:var(--mt9-muted);font-size:11px;font-weight:500;margin-top:5px;list-style:none}
+.mt-expenses .exp-entry-menu>summary:after{content:' ···'}
+.mt-expenses .exp-entry-menu .actions{margin-top:3px}
+.mt-expenses .entry{border:0;border-bottom:1px solid var(--mt9-line);padding:13px 0}
+.mt-expenses .entry:last-child{border-bottom:0}
