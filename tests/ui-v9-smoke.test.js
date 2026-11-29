@@ -122,17 +122,51 @@ for(const page of ['home','more','needs','portfolio','expenses']){U.page=page;A.
 const expenseSource=fs.readFileSync('expenses-v1.js','utf8');
 for(const absent of ['despesas_metas','Exportar CSV','id=\\"person\\"','id=\\"note\\"','id=\\"who\\"','pessoa:'])assert(!expenseSource.includes(absent),'Removed expense feature '+absent);
 assert(expenseSource.includes('despesas_lancamentos'),'Expense records remain available');
-assert(expenseSource.includes('data-exp-action'),'Expense editing remains available');
+assert(expenseSource.includes('data-edit') && expenseSource.includes('data-del') && expenseSource.includes('data-manage') && expenseSource.includes('.update(obj)') && expenseSource.includes('.delete()'),'Expense editing and deletion remain available');
 console.log('PASS: nine requested features removed, remaining routes and historical fields preserved.');
 
  // Recurrence metadata is internal; no observation field is exposed in the form.
 assert(!expenseSource.includes('id=\\"observacao\\"'),'No observation input in expense UI');
-assert(expenseSource.includes('planning:recurring'),'Monthly recurring expenses retain classification');
+assert(expenseSource.includes('plan-v2:fixed') && expenseSource.includes('plan-v2:income') && expenseSource.includes('plan-v2:income-once'),'Recurring and one-time entries retain classification');
 assert(!/<(?:table|thead|tbody|tr|td|th)(?:\s|>)/i.test(expenseSource),'Expense dashboard must not contain tables');
-assert(expenseSource.includes('exp-chart-bars'),'Forecast uses visual chart');
+assert(expenseSource.includes('mt-graph') && expenseSource.includes('mt-month-grid'),'Forecast uses visual chart and month cards');
 const entry=fs.readFileSync('index.html','utf8');
 const embedded=entry.match(/<script id="expenses-visual-js">([\s\S]*?)<\/script>/)?.[1];
 assert(embedded,'Original app entry contains updated expense module');
 assert(!/<(?:table|thead|tbody|tr|td|th)(?:\s|>)/i.test(embedded),'Published entry must not contain expense tables');
-assert(embedded.includes('exp-chart-bars'),'Published entry uses visual forecast');
+assert(embedded.includes('mt-graph') && embedded.includes('mt-month-grid'),'Published entry uses visual forecast');
+assert.equal(embedded,expenseSource,'Embedded and external expense module are identical');
 console.log('PASS: table-free forecast in original application.');
+
+(async()=>{
+ // Exercise the actual dashboard with an isolated DOM and Supabase fixture.
+ const now=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit'}).format(new Date());
+ const [year,month]=now.split('-').map(Number);
+ const next=new Date(Date.UTC(year,month,1)).toISOString().slice(0,10);
+ const next2=new Date(Date.UTC(year,month+1,1)).toISOString().slice(0,10);
+ const fixture=[
+ {id:'salary',descricao:'Salário teste',tipo:'receita',valor:1000,data:next,categoria:'Salário',observacao:'plan-v2:income'},
+ {id:'bonus',descricao:'Décimo teste único',tipo:'receita',valor:200,data:next,categoria:'Salário',observacao:'plan-v2:income-once'},
+ {id:'fixed',descricao:'Conta teste',tipo:'despesa',valor:100,data:next,categoria:'Contas',observacao:'plan-v2:fixed'},
+ {id:'work',descricao:'Piso teste (1/2)',tipo:'despesa',valor:300,data:next,categoria:'Reforma',observacao:'plan-v2:variable'},
+ {id:'work2',descricao:'Piso teste (2/2)',tipo:'despesa',valor:300,data:next2,categoria:'Reforma',observacao:'plan-v2:variable'}
+ ];
+ const controls=new Map();
+ const node={innerHTML:'',querySelector(sel){if(!controls.has(sel))controls.set(sel,{});return controls.get(sel)},querySelectorAll(){return []},remove(){}};
+ const host={replaceChildren(n){n.parentNode=this}};
+ const client={from(table){const q={select(){return q},eq(){return q},like(){return q},order(){return Promise.resolve({data:fixture})},maybeSingle(){return Promise.resolve({data:{valor:500,referencia:now+'-01'}})}};return q}};
+ const w={};vm.runInNewContext(expenseSource,{window:w,document:{createElement:()=>node},localStorage:{removeItem(){}},console});
+ w.MoneyTrackerExpenses.mount(host,{user:{id:'fixture'},client});
+ await w.MoneyTrackerExpenses.refresh();
+ assert.equal((node.innerHTML.match(/class="mt-month"/g)||[]).length,7,'Default seven months are rendered');
+ const cards=node.innerHTML.split('<article class="mt-month">').slice(1).map(x=>x.split('</article>')[0]);
+ assert(cards[0].includes('Décimo teste único')&&!cards[1].includes('Décimo teste único'),'One-time income never repeats');
+ assert(cards[0].includes('Piso teste (1/2)')&&cards[1].includes('Piso teste (2/2)'),'Installments are shown in their scheduled month');
+ const cash=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+ assert(cards[0].includes(cash(1300))&&cards[1].includes(cash(1900)),'Accumulated balances calculated from real monthly cash flow');
+ assert(node.innerHTML.includes('data-edit="salary"')&&node.innerHTML.includes('data-del="salary"'),'Editing controls render for selected month');
+ controls.get('#showRecurring').onchange({target:{checked:false}});
+ const hidden=node.innerHTML.split('<article class="mt-month">')[1].split('</article>')[0];
+ assert(!hidden.includes('Conta teste')&&hidden.includes('Piso teste (1/2)'),'Recurring details toggle does not hide renovation');
+ console.log('PASS: seven-month detailed forecast, one-time income, installments, running balances and editing controls.');
+})().catch(error=>{console.error(error);process.exitCode=1});
