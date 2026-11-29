@@ -300,9 +300,9 @@ root.MoneyTrackerExpenses={mount,unmount,reset,isBusy:()=>!!current?.isBusy(),re
 })(window);
 </script>
 <script defer src="./app-v9.js?v=9.4.0"></script>
-<script defer src="./cloud-v7.js?v=8.6.5"></script>
+<script defer src="./cloud-v7.js?v=8.7.0"></script>
 <script defer src="./install-v7.js?v=7.9.5"></script>
-</head><body>
+<style>#mt7-recovery-form[hidden],#mt7-auth-form[hidden]{display:none!important}#mt7-recovery-form{display:grid;gap:12px}#mt7-reset{display:block;margin:8px auto 0}</style></head><body>
 <div id="mt7-app"><main style="padding:38px;color:#296149">Iniciando MoneyTracker 3.1…</main></div>
 <div id="mt7-auth" class="mt7-auth" aria-live="polite">
 <section class="mt7-authcard" role="region" aria-label="Entrar no MoneyTracker">
@@ -313,6 +313,12 @@ root.MoneyTrackerExpenses={mount,unmount,reset,isBusy:()=>!!current?.isBusy(),re
 <div class="mt7-field"><label for="mt7-password">Senha</label><input id="mt7-password" class="mt7-input" type="password" autocomplete="current-password" minlength="6" required></div>
 <button id="mt7-login" class="mt7-btn" type="submit">Entrar</button>
 <button id="mt7-signup" class="authlink" type="button">Criar conta</button>
+<button id="mt7-reset" class="authlink" type="button">Esqueci minha senha</button>
+</form>
+<form id="mt7-recovery-form" hidden>
+<div class="mt7-field"><label for="mt7-new-password">Nova senha</label><input id="mt7-new-password" class="mt7-input" type="password" autocomplete="new-password" minlength="8" required></div>
+<div class="mt7-field"><label for="mt7-confirm-password">Confirme a nova senha</label><input id="mt7-confirm-password" class="mt7-input" type="password" autocomplete="new-password" minlength="8" required></div>
+<button id="mt7-save-password" class="mt7-btn" type="submit">Salvar nova senha</button>
 </form>
 <button id="mt7-auth-retry" class="mt7-btn secondary" type="button" hidden>Tentar novamente</button>
 <p id="mt7-auth-status" class="mt7-auth-status"></p>
