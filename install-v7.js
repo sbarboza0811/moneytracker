@@ -15,7 +15,7 @@ async function install(){
 root.MoneyTrackerInstallV7={install};
 if('serviceWorker' in navigator){
  let reloading=false;
- const safeToReload=()=>!root.MoneyTrackerAppV7?.isBusy?.()&&!root.MoneyTrackerCloudV7?.hasUnsaved?.();
+ const safeToReload=()=>!root.MoneyTrackerExpenses?.isBusy?.()&&!root.MoneyTrackerAppV7?.isBusy?.()&&!root.MoneyTrackerCloudV7?.hasUnsaved?.();
  navigator.serviceWorker.addEventListener('controllerchange',()=>{
   if(reloading)return;
   if(!safeToReload()){
@@ -32,10 +32,10 @@ if('serviceWorker' in navigator){
    await registration?.update();
   }catch(error){console.warn('Verificação da atualização do aplicativo falhou',error);}
  }
- root.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'})
+ root.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'})
   .then(()=>checkUpdate()).catch(e=>console.warn('Atualização offline indisponível',e)));
  root.addEventListener('focus',checkUpdate);
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate();});
- root.setInterval(checkUpdate,60*60*1000);
+ root.setInterval(checkUpdate,5*60*1000);
 }
 })(window);
