@@ -134,3 +134,11 @@ html[data-theme=light] .mt-expenses{--ex-blue:#405ec5;--ex-orange:#a76a13;--ex-p
 .mt-expenses .exp-entry-menu .actions{margin-top:3px}
 .mt-expenses .entry{border:0;border-bottom:1px solid var(--mt9-line);padding:13px 0}
 .mt-expenses .entry:last-child{border-bottom:0}
+
+.mt-expenses .exp-budget-source{grid-column:1/-1;font-size:12px;color:var(--mt9-muted);margin:4px 0}
+.mt-expenses #entries>.exp-group,.mt-expenses #budgetList>.exp-group{border-bottom:1px solid var(--mt9-line)}
+.mt-expenses #entries>.exp-group:last-child,.mt-expenses #budgetList>.exp-group:last-child{border-bottom:0}
+.mt-expenses .exp-group .exp-group{margin-left:10px;border-top:1px solid var(--mt9-line);padding-left:8px}
+.mt-expenses .exp-group .exp-group .exp-group-icon{width:25px;height:25px;font-size:15px}
+.mt-expenses #entries .exp-group summary>b,.mt-expenses #budgetList .exp-group summary>b{font-size:13px}
+.mt-expenses .exp-chart-top,.mt-expenses .exp-chart-bottom{height:50%}.mt-expenses .exp-chart-column{height:156px}
