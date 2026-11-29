@@ -3,6 +3,36 @@
 const E=root.MoneyTrackerEngine,A=root.MoneyTrackerAppV7;
 let client=null,user=null,remoteRevision=null,queued=null,saveTimer=null,saving=false,saveBlocked=false;
 const el=id=>document.getElementById(id);
+let authBound=false,recoveryActive=false,recoveryEvent=false;
+const recoveryHash=new URLSearchParams(root.location?.hash?.slice(1)||'');
+const recoveryQuery=new URLSearchParams(root.location?.search||'');
+const recoveryLink=recoveryHash.get('type')==='recovery'||recoveryQuery.get('type')==='recovery';
+const linkError=recoveryHash.get('error_description')||recoveryQuery.get('error_description');
+function recoveryForm(show){
+ const form=el('mt7-recovery-form');if(form)form.hidden=!show;
+ if(show){A?.loginNeeded();authForm(false);el('mt7-auth-wait').hidden=true;el('mt7-auth-retry').hidden=true;info('Escolha sua nova senha.');}
+}
+async function requestPasswordReset(){
+ if(!client){info('Serviço de autenticação indisponível.');return;}
+ const email=el('mt7-email');if(!email?.value.trim()||!email.checkValidity()){info('Informe o e-mail cadastrado para recuperar a senha.');email?.focus();return;}
+ const b=el('mt7-reset');b.disabled=true;info('Solicitando recuperação…');
+ try{const redirectTo=new URL('./',root.location.href).href;const {error}=await client.auth.resetPasswordForEmail(email.value.trim(),{redirectTo});if(error)throw error;info('Se o e-mail estiver cadastrado, você receberá um link para redefinir a senha. Confira também o spam.');}
+ catch(e){info('Não foi possível solicitar a recuperação. '+(e.message||String(e)));}
+ finally{b.disabled=false;}
+}
+async function saveNewPassword(event){
+ event.preventDefault();if(!client||!recoveryActive)return;
+ const password=el('mt7-new-password').value,confirmPassword=el('mt7-confirm-password').value;
+ if(password.length<8||password!==confirmPassword){info('Use pelo menos 8 caracteres e confirme a mesma senha.');return;}
+ const b=el('mt7-save-password');b.disabled=true;info('Salvando nova senha…');
+ try{const {error}=await client.auth.updateUser({password});if(error)throw error;
+  const signedOut=await client.auth.signOut({scope:'local'});if(signedOut.error)throw signedOut.error;
+  recoveryActive=false;recoveryEvent=false;el('mt7-recovery-form').reset();recoveryForm(false);
+  root.history.replaceState(null,'',root.location.pathname);user=null;loginNeeded('Senha alterada. Entre com sua nova senha.');
+ }catch(e){info('Não foi possível concluir: '+(e.message||String(e)));}
+ finally{b.disabled=false;}
+}
+
 const info=(msg)=>{A?.loginStatus(msg);};
 const cloud={status:'Verificando sessão…'};
 function setStatus(msg,error=false){
@@ -16,7 +46,7 @@ function authForm(show){
  const retry=el('mt7-auth-retry');if(retry)retry.hidden=show;
 }
 function loginNeeded(reason=''){
- A?.loginNeeded();authForm(true);
+ recoveryForm(false);A?.loginNeeded();authForm(true);
  info(reason||'Entre para acessar seus investimentos.');
 }
 function validateState(data){return data&&data.v===3&&Array.isArray(data.records);}
@@ -184,9 +214,11 @@ async function ai(body){
  return data;
 }
 async function init(){
- const form=el('mt7-auth-form');if(form)form.addEventListener('submit',event=>{event.preventDefault();login(false);});
+ if(!authBound){authBound=true;const form=el('mt7-auth-form');if(form)form.addEventListener('submit',event=>{event.preventDefault();login(false);});
  el('mt7-signup')?.addEventListener('click',()=>login(true));
  el('mt7-auth-retry')?.addEventListener('click',()=>init());
+ el('mt7-reset')?.addEventListener('click',requestPasswordReset);
+ el('mt7-recovery-form')?.addEventListener('submit',saveNewPassword);}
  const cfg=root.MT_CONFIG;
  if(!cfg?.supabaseUrl||!cfg?.supabasePublishableKey){
   loginNeeded('Configuração de acesso indisponível. Verifique o arquivo config.js.');return;
@@ -198,14 +230,17 @@ async function init(){
   client=root.supabase.createClient(cfg.supabaseUrl,cfg.supabasePublishableKey,{
    auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
   });
+  client.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'&&session){recoveryEvent=true;recoveryActive=true;recoveryForm(true);}});
  }
  authForm(false);info('Restaurando sua sessão salva…');
  try{
   const {data,error}=await client.auth.getSession();
   if(error)throw error;
-  if(!data?.session){loginNeeded();return;}
+  if(linkError){loginNeeded('Link inválido ou expirado. Solicite uma nova recuperação de senha.');return;}
+  if(!data?.session){loginNeeded(recoveryLink?'Link inválido ou expirado. Solicite uma nova recuperação de senha.':'');return;}
   const verified=await client.auth.getUser();
   if(verified.error||!verified.data?.user)throw verified.error||Error('Sessão inválida.');
+  if(recoveryEvent||recoveryLink){recoveryActive=true;recoveryForm(true);return;}
   await enter(verified.data.user);
  }catch(err){
   const hasSaved=await client.auth.getSession().then(r=>!!r.data?.session).catch(()=>false);
