@@ -120,7 +120,19 @@ console.log('PASS: integrated expenses route and shared navigation.');
 
 for(const page of ['home','more','needs','portfolio','expenses']){U.page=page;A.render();for(const absent of ['data-nav="import"','data-nav="compare"','data-nav="ai"','data-action="backup"','data-action="restore"'])assert(!box.innerHTML.includes(absent),'Removed control '+absent+' on '+page);}
 const expenseSource=fs.readFileSync('expenses-v1.js','utf8');
-for(const absent of ['despesas_metas','Exportar CSV','id=\\"person\\"','id=\\"note\\"','id=\\"who\\"','observacao:','pessoa:'])assert(!expenseSource.includes(absent),'Removed expense feature '+absent);
+for(const absent of ['despesas_metas','Exportar CSV','id=\\"person\\"','id=\\"note\\"','id=\\"who\\"','pessoa:'])assert(!expenseSource.includes(absent),'Removed expense feature '+absent);
 assert(expenseSource.includes('despesas_lancamentos'),'Expense records remain available');
 assert(expenseSource.includes('data-exp-action'),'Expense editing remains available');
 console.log('PASS: nine requested features removed, remaining routes and historical fields preserved.');
+
+ // Recurrence metadata is internal; no observation field is exposed in the form.
+assert(!expenseSource.includes('id=\\"observacao\\"'),'No observation input in expense UI');
+assert(expenseSource.includes('planning:recurring'),'Monthly recurring expenses retain classification');
+assert(!/<(?:table|thead|tbody|tr|td|th)(?:\s|>)/i.test(expenseSource),'Expense dashboard must not contain tables');
+assert(expenseSource.includes('exp-chart-bars'),'Forecast uses visual chart');
+const entry=fs.readFileSync('index.html','utf8');
+const embedded=entry.match(/<script id="expenses-visual-js">([\s\S]*?)<\/script>/)?.[1];
+assert(embedded,'Original app entry contains updated expense module');
+assert(!/<(?:table|thead|tbody|tr|td|th)(?:\s|>)/i.test(embedded),'Published entry must not contain expense tables');
+assert(embedded.includes('exp-chart-bars'),'Published entry uses visual forecast');
+console.log('PASS: table-free forecast in original application.');
